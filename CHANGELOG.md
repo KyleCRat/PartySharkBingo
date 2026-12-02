@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Changes
+- Add Retail 12.1.7 to the supported versions and update the board scale control to LibPopupSlider 1.2.1.
+
+### Fixes
+- Announce bingo wins through the current Retail chat API when legacy chat functions are disabled.
+
 ## [12.1.5-18] - 2026-10-06
 
 ### Fixes

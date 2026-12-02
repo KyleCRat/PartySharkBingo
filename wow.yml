@@ -1,0 +1,40 @@
+base: lua51
+globals:
+    # Declared in PartySharkBingo.toc and registered in SlashCommands.lua.
+    BingoCards: { any: true }
+    BingoSettings: { any: true }
+    SLASH_PARTYSHARKBINGO1: { any: true }
+    SLASH_PARTYSHARKBINGO2: { any: true }
+
+    # Loaded from the TOC before the addon modules.
+    LibStub: { any: true }
+
+    # Blizzard APIs, UI globals and localized button labels used by the addon.
+    BackdropTemplateMixin: { any: true }
+    C_AddOns: { any: true }
+    C_ChatInfo: { any: true }
+    C_ClassColor: { any: true }
+    CopyTable: { any: true }
+    CreateFrame: { any: true }
+    GetNormalizedRealmName: { any: true }
+    GetNumGroupMembers: { any: true }
+    GetRealmName: { any: true }
+    IsInGroup: { any: true }
+    IsInRaid: { any: true }
+    LE_PARTY_CATEGORY_INSTANCE: { any: true }
+    NineSliceUtil: { any: true }
+    "NO": { any: true }
+    SlashCmdList: { any: true }
+    StaticPopupDialogs: { any: true }
+    StaticPopup_Show: { any: true }
+    strlower: { any: true }
+    strtrim: { any: true }
+    strupper: { any: true }
+    tinsert: { any: true }
+    UIParent: { any: true }
+    UISpecialFrames: { any: true }
+    UnitClass: { any: true }
+    UnitIsGroupAssistant: { any: true }
+    UnitIsGroupLeader: { any: true }
+    UnitName: { any: true }
+    "YES": { any: true }

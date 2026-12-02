@@ -35,12 +35,13 @@ local TILE_PREVIEW_COLUMNS = 8
 local TILE_PREVIEW_PADDING = 15
 local TILE_PREVIEW_SPACING = 7
 local TILE_PREVIEW_TITLE_HEIGHT = 42
-local FRAME_BORDER_TEXTURE = "Interface\\AddOns\\PartySharkBingo\\Imgs\\9SliceBorder.tga"
+local FRAME_BORDER_TEXTURE =
+    "Interface\\AddOns\\PartySharkBingo\\Imgs\\9SliceBorder.tga"
 local FRAME_BORDER_SOURCE_SIZE = 1254
 local FRAME_BORDER_CORNER_SIZE = 24
 local FRAME_BACKGROUND_INSET = 8
 
-local function SetupFrameBorderPiece(container, piece, setupInfo, pieceLayout)
+local function SetupFrameBorderPiece(_container, piece, _setupInfo, pieceLayout)
     local coords = pieceLayout.texCoords
     piece:SetTexture(FRAME_BORDER_TEXTURE)
     piece:SetTexCoord(
@@ -74,13 +75,9 @@ end
 local function ClampScale(scale)
     local value = GetScalePercent(scale)
 
-    if value < SCALE_MIN then
-        return SCALE_MIN / 100
-    end
+    if value < SCALE_MIN then return SCALE_MIN / 100 end
 
-    if value > SCALE_MAX then
-        return SCALE_MAX / 100
-    end
+    if value > SCALE_MAX then return SCALE_MAX / 100 end
 
     return value / 100
 end
@@ -90,21 +87,8 @@ local function FormatScaleButtonText(value)
 end
 
 local function PrepareWrappedFontString(fontString)
-    if fontString.SetWordWrap then
-        fontString:SetWordWrap(true)
-    end
-
-    if fontString.SetNonSpaceWrap then
-        fontString:SetNonSpaceWrap(false)
-    end
-end
-
-local function GetFontStringWidth(fontString)
-    if fontString.GetUnboundedStringWidth then
-        return fontString:GetUnboundedStringWidth()
-    end
-
-    return fontString:GetStringWidth()
+    fontString:SetWordWrap(true)
+    fontString:SetNonSpaceWrap(false)
 end
 
 local measureFontStrings = {}
@@ -112,7 +96,13 @@ local measureFontStrings = {}
 local function GetMeasureFontString(index)
     if not measureFontStrings[index] then
         measureFontStrings[index] = UIParent:CreateFontString(nil, "BACKGROUND")
-        measureFontStrings[index]:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", 0, -1000)
+        measureFontStrings[index]:SetPoint(
+            "TOPLEFT",
+            UIParent,
+            "BOTTOMLEFT",
+            0,
+            -1000
+        )
         measureFontStrings[index]:SetAlpha(0)
     end
 
@@ -122,23 +112,44 @@ local function GetMeasureFontString(index)
 end
 
 local function GetPositiveDimension(value, fallback)
-    if not value or value <= 0 then
-        return fallback
-    end
+    if not value or value <= 0 then return fallback end
 
     return value
 end
 
-function UI.CreateBackdropFrame(frameType, name, parent, backdrop, bgColor, borderColor, template)
-    local frame = CreateFrame(frameType or "Frame", name, parent, template or (BackdropTemplateMixin and "BackdropTemplate"))
+function UI.CreateBackdropFrame(
+    frameType,
+    name,
+    parent,
+    backdrop,
+    bgColor,
+    borderColor,
+    template
+)
+    local frame = CreateFrame(
+        frameType or "Frame",
+        name,
+        parent,
+        template or (BackdropTemplateMixin and "BackdropTemplate")
+    )
 
     if frame.SetBackdrop and backdrop then
         frame:SetBackdrop(backdrop)
         if bgColor then
-            frame:SetBackdropColor(bgColor[1], bgColor[2], bgColor[3], bgColor[4])
+            frame:SetBackdropColor(
+                bgColor[1],
+                bgColor[2],
+                bgColor[3],
+                bgColor[4]
+            )
         end
         if borderColor then
-            frame:SetBackdropBorderColor(borderColor[1], borderColor[2], borderColor[3], borderColor[4])
+            frame:SetBackdropBorderColor(
+                borderColor[1],
+                borderColor[2],
+                borderColor[3],
+                borderColor[4]
+            )
         end
     end
 
@@ -148,8 +159,16 @@ end
 function UI.CreateBingoPanel(name, parent, backgroundAlpha)
     local frame = CreateFrame("Frame", name, parent)
     local background = frame:CreateTexture(nil, "BACKGROUND")
-    background:SetPoint("TOPLEFT", FRAME_BACKGROUND_INSET, -FRAME_BACKGROUND_INSET)
-    background:SetPoint("BOTTOMRIGHT", -FRAME_BACKGROUND_INSET, FRAME_BACKGROUND_INSET)
+    background:SetPoint(
+        "TOPLEFT",
+        FRAME_BACKGROUND_INSET,
+        -FRAME_BACKGROUND_INSET
+    )
+    background:SetPoint(
+        "BOTTOMRIGHT",
+        -FRAME_BACKGROUND_INSET,
+        FRAME_BACKGROUND_INSET
+    )
     background:SetTexture(Bingo.DefaultBackdrop.bgFile)
     background:SetVertexColor(0.1, 0.1, 0.1, backgroundAlpha)
 
@@ -165,23 +184,28 @@ function UI.CreateFontString(parent, size, flags, color, text)
     if color then
         fontString:SetTextColor(color[1], color[2], color[3], color[4])
     end
-    if text then
-        fontString:SetText(text)
-    end
+    if text then fontString:SetText(text) end
 
     return fontString
 end
 
-function UI.FitFontStringToBox(fontString, text, fontPath, fontFlags, maxWidth, maxHeight, minSize, maxSize)
+function UI.FitFontStringToBox(
+    fontString,
+    text,
+    fontPath,
+    fontFlags,
+    maxWidth,
+    maxHeight,
+    minSize,
+    maxSize
+)
     text = tostring(text or "")
     maxWidth = math.max(1, maxWidth or 1)
     maxHeight = math.max(1, maxHeight or 1)
     minSize = math.floor((minSize or BINGO_BUTTON_MIN_FONT_SIZE) + 0.5)
     maxSize = math.floor((maxSize or BINGO_BUTTON_MAX_FONT_SIZE) + 0.5)
 
-    if maxSize < minSize then
-        maxSize = minSize
-    end
+    if maxSize < minSize then maxSize = minSize end
 
     PrepareWrappedFontString(fontString)
 
@@ -202,7 +226,7 @@ function UI.FitFontStringToBox(fontString, text, fontPath, fontFlags, maxWidth, 
         for word in string.gmatch(text, "%S+") do
             wordMeasure:SetText(word)
 
-            if GetFontStringWidth(wordMeasure) > fitWidth then
+            if wordMeasure:GetUnboundedStringWidth() > fitWidth then
                 longestWordFits = false
                 break
             end
@@ -225,24 +249,18 @@ function UI.FitFontStringToBox(fontString, text, fontPath, fontFlags, maxWidth, 
 end
 
 function UI.CreateStyledButton(parent, name, width, height, text)
-    local button = UI.CreateBackdropFrame(
-        "Button",
-        name,
-        parent,
-        {
-            bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
-            edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-            tile = true,
-            tileSize = 16,
-            edgeSize = 12,
-            insets = { left = 3, right = 3, top = 3, bottom = 3 },
-        },
-        { 0.15, 0.15, 0.15, 1 },
-        { 0.6, 0.6, 0.6, 1 }
-    )
+    local button = UI.CreateBackdropFrame("Button", name, parent, {
+        bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
+        edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+        tile = true,
+        tileSize = 16,
+        edgeSize = 12,
+        insets = { left = 3, right = 3, top = 3, bottom = 3 },
+    }, { 0.15, 0.15, 0.15, 1 }, { 0.6, 0.6, 0.6, 1 })
     button:SetSize(width, height)
 
-    button.text = UI.CreateFontString(button, 14, "OUTLINE", { 1, 0.82, 0, 1 }, text)
+    button.text =
+        UI.CreateFontString(button, 14, "OUTLINE", { 1, 0.82, 0, 1 }, text)
     button.text:SetPoint("CENTER", 0, 0)
 
     button:SetScript("OnEnter", function(self)
@@ -271,8 +289,10 @@ end
 function UI.CreatePopupSlider(button, options)
     options = options or {}
     options.font = options.font or FONT_PATH
-    options.bgColor = options.bgColor or { r = 0.15, g = 0.15, b = 0.15, a = 0.95 }
-    options.trackColor = options.trackColor or { r = 0.5, g = 0.5, b = 0.5, a = 1 }
+    options.bgColor = options.bgColor
+        or { r = 0.15, g = 0.15, b = 0.15, a = 0.95 }
+    options.trackColor = options.trackColor
+        or { r = 0.5, g = 0.5, b = 0.5, a = 1 }
 
     return LibStub("LibPopupSlider-1.0"):Create(button, options)
 end
@@ -285,9 +305,7 @@ function Bingo:SyncScaleControl()
 
     self.ScaleButton.text:SetText(FormatScaleButtonText(value))
 
-    if self.ScalePopup then
-        self.ScalePopup:SetValue(value, true)
-    end
+    if self.ScalePopup then self.ScalePopup:SetValue(value, true) end
 end
 
 function Bingo:SetScale(scale)
@@ -295,9 +313,7 @@ function Bingo:SetScale(scale)
 
     self:EnsureSettings().Scale = scale
 
-    if self.BingoFrame then
-        self.BingoFrame:SetScale(scale)
-    end
+    if self.BingoFrame then self.BingoFrame:SetScale(scale) end
 
     self:SyncScaleControl()
 end
@@ -342,29 +358,71 @@ function Bingo:CreateFrames()
     )
     self.SessionPlayersFrame:SetWidth(150)
     self.SessionPlayersFrame:SetHeight(BINGO_FRAME_HEIGHT)
-    self.SessionPlayersFrame:SetPoint("TOPRIGHT", self.BingoFrame, "TOPLEFT", -5, 0)
+    self.SessionPlayersFrame:SetPoint(
+        "TOPRIGHT",
+        self.BingoFrame,
+        "TOPLEFT",
+        -5,
+        0
+    )
 
-    self.SessionPlayersFrame.title = UI.CreateFontString(self.SessionPlayersFrame, 14, "OUTLINE", { 1, 0.82, 0, 1 }, "Session Players")
+    self.SessionPlayersFrame.title = UI.CreateFontString(
+        self.SessionPlayersFrame,
+        14,
+        "OUTLINE",
+        { 1, 0.82, 0, 1 },
+        "Session Players"
+    )
     self.SessionPlayersFrame.title:SetPoint("TOP", 0, -10)
 
     self.SessionPlayerNames = {}
     self.SessionPlayersFrame:Hide()
 
-    self.BingoFrame.text = UI.CreateFontString(self.BingoFrame, 32, "OUTLINE", nil, "Bingo!")
+    self.BingoFrame.text =
+        UI.CreateFontString(self.BingoFrame, 32, "OUTLINE", nil, "Bingo!")
     self.BingoFrame.text:SetPoint("TOPLEFT", 15, -55)
     self.BingoFrame.text:SetPoint("BOTTOMRIGHT", -15, BINGO_FRAME_HEIGHT - 70)
 
-    self.BingoFrameCloseButton = CreateFrame("Button", "BingoFrameCloseButton", self.BingoFrame, "UIPanelCloseButton")
+    self.BingoFrameCloseButton = CreateFrame(
+        "Button",
+        "BingoFrameCloseButton",
+        self.BingoFrame,
+        "UIPanelCloseButton"
+    )
     self.BingoFrameCloseButton:SetPoint("TOPRIGHT", -6, -6)
     self.BingoFrameCloseButton:SetScript("OnClick", function()
         self.BingoFrame:Hide()
     end)
 
-    self.BingoFrame.version = UI.CreateFontString(self.BingoFrame, 14, "OUTLINESLUG", { 1, 1, 1, 1 }, C_AddOns.GetAddOnMetadata("PartySharkBingo", "Version"))
-    self.BingoFrame.version:SetPoint("TOPRIGHT", self.BingoFrame, "BOTTOMRIGHT", -4, -2)
+    self.BingoFrame.version = UI.CreateFontString(
+        self.BingoFrame,
+        14,
+        "OUTLINESLUG",
+        { 1, 1, 1, 1 },
+        C_AddOns.GetAddOnMetadata("PartySharkBingo", "Version")
+    )
+    self.BingoFrame.version:SetPoint(
+        "TOPRIGHT",
+        self.BingoFrame,
+        "BOTTOMRIGHT",
+        -4,
+        -2
+    )
 
-    self.ScaleButton = UI.CreateStyledButton(self.BingoFrame, "BingoScaleButton", SCALE_BUTTON_WIDTH, SCALE_BUTTON_HEIGHT, "")
-    self.ScaleButton:SetPoint("TOPLEFT", self.BingoFrame, "BOTTOMLEFT", BOARD_LEFT_X, -2)
+    self.ScaleButton = UI.CreateStyledButton(
+        self.BingoFrame,
+        "BingoScaleButton",
+        SCALE_BUTTON_WIDTH,
+        SCALE_BUTTON_HEIGHT,
+        ""
+    )
+    self.ScaleButton:SetPoint(
+        "TOPLEFT",
+        self.BingoFrame,
+        "BOTTOMLEFT",
+        BOARD_LEFT_X,
+        -2
+    )
 
     self.ScalePopup = UI.CreatePopupSlider(self.ScaleButton, {
         minValue = SCALE_MIN,
@@ -393,7 +451,7 @@ function Bingo:CreateFrames()
         enterClicksFirstButton = true,
         OnAccept = function()
             self:ResetBoard()
-        end
+        end,
     }
 
     StaticPopupDialogs["BINGO_SHUFFLE_DIALOG"] = {
@@ -405,10 +463,10 @@ function Bingo:CreateFrames()
         hideOnEscape = true,
         enterClicksFirstButton = true,
         OnAccept = function()
-            Bingo:LoadDefaultBingoCards()
+            Bingo.LoadDefaultBingoCards()
             Bingo:ResetBoard()
             Bingo:LoadBingoCard(Bingo.CurrentBingoCard)
-        end
+        end,
     }
 
     StaticPopupDialogs["BINGO_SHUFFLE_ALL_DIALOG"] = {
@@ -421,7 +479,7 @@ function Bingo:CreateFrames()
         enterClicksFirstButton = true,
         OnAccept = function()
             Bingo:ShuffleAllBoards()
-        end
+        end,
     }
 
     local BUTTON_WIDTH = 90
@@ -431,7 +489,13 @@ function Bingo:CreateFrames()
     local BUTTON_Y = -12
     local nextButtonX = BUTTON_START_X
 
-    self.ResetAllButton = UI.CreateStyledButton(self.BingoFrame, "BingoResetAllButton", BUTTON_WIDTH, BUTTON_HEIGHT, "Reset All")
+    self.ResetAllButton = UI.CreateStyledButton(
+        self.BingoFrame,
+        "BingoResetAllButton",
+        BUTTON_WIDTH,
+        BUTTON_HEIGHT,
+        "Reset All"
+    )
     self.ResetAllButton:SetPoint("TOPLEFT", nextButtonX, BUTTON_Y)
     self.ResetAllButton:SetScript("OnClick", function()
         if self:HasAnySquaresChecked() then
@@ -440,11 +504,21 @@ function Bingo:CreateFrames()
     end)
     nextButtonX = nextButtonX + BUTTON_WIDTH + BUTTON_SPACING
 
-    self.ShuffleButton = UI.CreateStyledButton(self.BingoFrame, "BingoShuffleButton", BUTTON_WIDTH, BUTTON_HEIGHT, "Shuffle")
+    self.ShuffleButton = UI.CreateStyledButton(
+        self.BingoFrame,
+        "BingoShuffleButton",
+        BUTTON_WIDTH,
+        BUTTON_HEIGHT,
+        "Shuffle"
+    )
     self.ShuffleButton:SetPoint("TOPLEFT", nextButtonX, BUTTON_Y)
     self.ShuffleButton:SetScript("OnClick", function()
         if self.InEncounter then
-            print("|cffFFC125" .. self.ADDON_NAME .. "|cffff6060 |TInterface\\DialogFrame\\UI-Dialog-Icon-AlertNew:0|t Cannot shuffle during an encounter.")
+            print(
+                "|cffFFC125"
+                    .. self.ADDON_NAME
+                    .. "|cffff6060 |TInterface\\DialogFrame\\UI-Dialog-Icon-AlertNew:0|t Cannot shuffle during an encounter."
+            )
             return
         end
 
@@ -452,7 +526,11 @@ function Bingo:CreateFrames()
             if IsSessionOwner() then
                 StaticPopup_Show("BINGO_SHUFFLE_ALL_DIALOG")
             else
-                print("|cffFFC125" .. self.ADDON_NAME .. "|cffff6060 Session is locked. Cannot shuffle.")
+                print(
+                    "|cffFFC125"
+                        .. self.ADDON_NAME
+                        .. "|cffff6060 Session is locked. Cannot shuffle."
+                )
             end
             return
         end
@@ -460,14 +538,20 @@ function Bingo:CreateFrames()
         if self:HasAnySquaresChecked() then
             StaticPopup_Show("BINGO_SHUFFLE_DIALOG")
         else
-            self:LoadDefaultBingoCards()
+            self.LoadDefaultBingoCards()
             self:ResetBoard()
             self:LoadBingoCard(self.CurrentBingoCard)
         end
     end)
     nextButtonX = nextButtonX + BUTTON_WIDTH + BUTTON_SPACING
 
-    self.StartButton = UI.CreateStyledButton(self.BingoFrame, "BingoStartButton", BUTTON_WIDTH, BUTTON_HEIGHT, "Start")
+    self.StartButton = UI.CreateStyledButton(
+        self.BingoFrame,
+        "BingoStartButton",
+        BUTTON_WIDTH,
+        BUTTON_HEIGHT,
+        "Start"
+    )
     self.StartButton:SetPoint("TOPLEFT", nextButtonX, BUTTON_Y)
     self.StartButton:Hide()
     self.StartButton:SetScript("OnClick", function()
@@ -476,14 +560,24 @@ function Bingo:CreateFrames()
             return
         end
         if self.InEncounter then
-            print("|cffFFC125" .. self.ADDON_NAME .. "|cffff6060 |TInterface\\DialogFrame\\UI-Dialog-Icon-AlertNew:0|t Cannot start session during an encounter.")
+            print(
+                "|cffFFC125"
+                    .. self.ADDON_NAME
+                    .. "|cffff6060 |TInterface\\DialogFrame\\UI-Dialog-Icon-AlertNew:0|t Cannot start session during an encounter."
+            )
             return
         end
         self:SendLockCommand(true)
     end)
     nextButtonX = nextButtonX + BUTTON_WIDTH + BUTTON_SPACING
 
-    self.AddPlayersButton = UI.CreateStyledButton(self.BingoFrame, "BingoAddPlayersButton", BUTTON_WIDTH, BUTTON_HEIGHT, "Add Players")
+    self.AddPlayersButton = UI.CreateStyledButton(
+        self.BingoFrame,
+        "BingoAddPlayersButton",
+        BUTTON_WIDTH,
+        BUTTON_HEIGHT,
+        "Add Players"
+    )
     self.AddPlayersButton:SetPoint("TOPLEFT", nextButtonX, BUTTON_Y)
     self.AddPlayersButton:Hide()
     self.AddPlayersButton:SetScript("OnClick", function()
@@ -492,13 +586,23 @@ function Bingo:CreateFrames()
             return
         end
         if self.InEncounter then
-            print("|cffFFC125" .. self.ADDON_NAME .. "|cffff6060 |TInterface\\DialogFrame\\UI-Dialog-Icon-AlertNew:0|t Cannot add players during an encounter.")
+            print(
+                "|cffFFC125"
+                    .. self.ADDON_NAME
+                    .. "|cffff6060 |TInterface\\DialogFrame\\UI-Dialog-Icon-AlertNew:0|t Cannot add players during an encounter."
+            )
             return
         end
         self:SendAddPlayersMessage()
     end)
 
-    self.EndButton = UI.CreateStyledButton(self.BingoFrame, "BingoEndButton", BUTTON_WIDTH, BUTTON_HEIGHT, "End")
+    self.EndButton = UI.CreateStyledButton(
+        self.BingoFrame,
+        "BingoEndButton",
+        BUTTON_WIDTH,
+        BUTTON_HEIGHT,
+        "End"
+    )
     self.EndButton:SetPoint("TOPLEFT", self.StartButton, "TOPLEFT", 0, 0)
     self.EndButton:Hide()
     self.EndButton:SetScript("OnClick", function()
@@ -507,7 +611,11 @@ function Bingo:CreateFrames()
             return
         end
         if self.InEncounter then
-            print("|cffFFC125" .. self.ADDON_NAME .. "|cffff6060 |TInterface\\DialogFrame\\UI-Dialog-Icon-AlertNew:0|t Cannot end session during an encounter.")
+            print(
+                "|cffFFC125"
+                    .. self.ADDON_NAME
+                    .. "|cffff6060 |TInterface\\DialogFrame\\UI-Dialog-Icon-AlertNew:0|t Cannot end session during an encounter."
+            )
             return
         end
         if IsInGroup() then
@@ -517,7 +625,13 @@ function Bingo:CreateFrames()
         end
     end)
 
-    self.LockIndicator = UI.CreateFontString(self.BingoFrame, 18, "OUTLINE", { 1, 0.82, 0, 1 }, "In session")
+    self.LockIndicator = UI.CreateFontString(
+        self.BingoFrame,
+        18,
+        "OUTLINE",
+        { 1, 0.82, 0, 1 },
+        "In session"
+    )
     self.LockIndicator:SetPoint("BOTTOM", self.BingoFrame, "TOP", 0, 4)
     self.LockIndicator:Hide()
 
@@ -530,15 +644,31 @@ function Bingo:CreateFrames()
         hideOnEscape = true,
         OnAccept = function()
             Bingo:LeaveSession()
-        end
+        end,
     }
 
-    self.LeaveSessionButton = UI.CreateStyledButton(self.BingoFrame, "BingoLeaveSessionButton", BUTTON_WIDTH, BUTTON_HEIGHT, "Leave")
-    self.LeaveSessionButton:SetPoint("TOPLEFT", self.StartButton, "TOPLEFT", 0, 0)
+    self.LeaveSessionButton = UI.CreateStyledButton(
+        self.BingoFrame,
+        "BingoLeaveSessionButton",
+        BUTTON_WIDTH,
+        BUTTON_HEIGHT,
+        "Leave"
+    )
+    self.LeaveSessionButton:SetPoint(
+        "TOPLEFT",
+        self.StartButton,
+        "TOPLEFT",
+        0,
+        0
+    )
     self.LeaveSessionButton:Hide()
     self.LeaveSessionButton:SetScript("OnClick", function()
         if self.InEncounter then
-            print("|cffFFC125" .. self.ADDON_NAME .. "|cffff6060 |TInterface\\DialogFrame\\UI-Dialog-Icon-AlertNew:0|t Cannot leave session during an encounter.")
+            print(
+                "|cffFFC125"
+                    .. self.ADDON_NAME
+                    .. "|cffff6060 |TInterface\\DialogFrame\\UI-Dialog-Icon-AlertNew:0|t Cannot leave session during an encounter."
+            )
             return
         end
         StaticPopup_Show("BINGO_LEAVE_SESSION_DIALOG")
@@ -554,7 +684,7 @@ function Bingo:CreateFrames()
         enterClicksFirstButton = true,
         OnAccept = function()
             self:ResetBoard()
-        end
+        end,
     }
 end
 
@@ -582,8 +712,16 @@ local function CreateBingoTile(parent, name)
     tile:GetHighlightTexture():SetAllPoints()
 
     tile.text = UI.CreateFontString(tile, 10, BINGO_TILE_FONT_FLAGS)
-    tile.text:SetPoint("TOPLEFT", BINGO_BUTTON_TEXT_PADDING, -BINGO_BUTTON_TEXT_PADDING)
-    tile.text:SetPoint("BOTTOMRIGHT", -BINGO_BUTTON_TEXT_PADDING, BINGO_BUTTON_TEXT_PADDING)
+    tile.text:SetPoint(
+        "TOPLEFT",
+        BINGO_BUTTON_TEXT_PADDING,
+        -BINGO_BUTTON_TEXT_PADDING
+    )
+    tile.text:SetPoint(
+        "BOTTOMRIGHT",
+        -BINGO_BUTTON_TEXT_PADDING,
+        BINGO_BUTTON_TEXT_PADDING
+    )
     tile.text:SetJustifyH("CENTER")
     tile.text:SetJustifyV("MIDDLE")
 
@@ -616,7 +754,11 @@ function Bingo:CreateButton(x, y, name)
     bingoButton:SetScript("OnClick", function()
         local hadBingo = Bingo.CurrentBingoCardBingo
         Bingo:SetButtonChecked(bingoButton, not bingoButton.isChecked)
-        Bingo:SaveBingoCard(bingoButton.cardName, bingoButton.name, bingoButton.index)
+        Bingo:SaveBingoCard(
+            bingoButton.cardName,
+            bingoButton.name,
+            bingoButton.index
+        )
 
         if Bingo:CheckForBingo() and not hadBingo then
             StaticPopup_Show("BINGO_WIN_DIALOG")
@@ -637,7 +779,8 @@ function Bingo:CreateButtons()
             local x = startX + (col - 1) * buttonStep
             local y = startY - (row - 1) * buttonStep
 
-            self.BingoButtons[buttonIndex] = self:CreateButton(x, y, "BingoButton" .. buttonIndex)
+            self.BingoButtons[buttonIndex] =
+                self:CreateButton(x, y, "BingoButton" .. buttonIndex)
             self.BingoButtons[buttonIndex].index = buttonIndex
             buttonIndex = buttonIndex + 1
         end
@@ -648,8 +791,12 @@ function Bingo:CreateButtons()
 end
 
 function Bingo:FitBingoButtonText(button, text)
-    local maxWidth = GetPositiveDimension(button:GetWidth(), BINGO_BUTTON_SIZE) - BINGO_BUTTON_TEXT_PADDING * 2
-    local maxHeight = GetPositiveDimension(button:GetHeight(), BINGO_BUTTON_SIZE) - BINGO_BUTTON_TEXT_PADDING * 2
+    local maxWidth = GetPositiveDimension(button:GetWidth(), BINGO_BUTTON_SIZE)
+        - BINGO_BUTTON_TEXT_PADDING * 2
+    local maxHeight = GetPositiveDimension(
+        button:GetHeight(),
+        BINGO_BUTTON_SIZE
+    ) - BINGO_BUTTON_TEXT_PADDING * 2
 
     UI.FitFontStringToBox(
         button.text,
@@ -692,9 +839,7 @@ local function GetSortedCardEntries(cardName)
     local entries = {}
     local card = Bingo:GetCards()[cardName]
 
-    if not card then
-        return entries
-    end
+    if not card then return entries end
 
     for index, entry in pairs(card) do
         if type(index) == "number" then
@@ -732,7 +877,12 @@ function Bingo:CreateTilePreviewFrame()
     frame.title:SetPoint("TOPRIGHT", -40, -12)
     frame.title:SetJustifyH("LEFT")
 
-    frame.close = CreateFrame("Button", "BingoTilePreviewFrameCloseButton", frame, "UIPanelCloseButton")
+    frame.close = CreateFrame(
+        "Button",
+        "BingoTilePreviewFrameCloseButton",
+        frame,
+        "UIPanelCloseButton"
+    )
     frame.close:SetPoint("TOPRIGHT", -6, -6)
     frame.close:SetScript("OnClick", function()
         frame:Hide()
@@ -748,10 +898,17 @@ end
 function Bingo:ShowTilePreviewFrame(cardName)
     local settings = self:GetSettings()
     local cards = self:GetCards()
-    cardName = cardName or self.CurrentBingoCard or settings.DefaultCard or "Default"
+    cardName = cardName
+        or self.CurrentBingoCard
+        or settings.DefaultCard
+        or "Default"
 
     if not cards[cardName] then
-        print("|cffff0000Error!|cffffffff Card |cffFFFFE0'" .. tostring(cardName) .. "'|cffffffff not found.")
+        print(
+            "|cffff0000Error!|cffffffff Card |cffFFFFE0'"
+                .. tostring(cardName)
+                .. "'|cffffffff not found."
+        )
         return
     end
 
@@ -786,15 +943,19 @@ function Bingo:ShowTilePreviewFrame(cardName)
         local col = (i - 1) % TILE_PREVIEW_COLUMNS
         local row = math.floor((i - 1) / TILE_PREVIEW_COLUMNS)
         local entry = item.entry
-        local text = type(entry) == "table" and entry.value or entry or item.index
+        local text = type(entry) == "table" and entry.value
+            or entry
+            or item.index
 
         tile:ClearAllPoints()
         tile:SetPoint(
             "TOPLEFT",
             frame,
             "TOPLEFT",
-            TILE_PREVIEW_PADDING + col * (BINGO_BUTTON_SIZE + TILE_PREVIEW_SPACING),
-            -TILE_PREVIEW_TITLE_HEIGHT - row * (BINGO_BUTTON_SIZE + TILE_PREVIEW_SPACING)
+            TILE_PREVIEW_PADDING
+                + col * (BINGO_BUTTON_SIZE + TILE_PREVIEW_SPACING),
+            -TILE_PREVIEW_TITLE_HEIGHT
+                - row * (BINGO_BUTTON_SIZE + TILE_PREVIEW_SPACING)
         )
         tile.cardName = cardName
         tile.index = item.index
@@ -818,16 +979,15 @@ function Bingo:UpdateSessionPlayersDisplay()
 
     local sortedNames = {}
     for name, confirmed in pairs(self.SessionPlayers) do
-        if confirmed then
-            table.insert(sortedNames, name)
-        end
+        if confirmed then table.insert(sortedNames, name) end
     end
     table.sort(sortedNames)
 
     local yOffset = -30
     for i, name in ipairs(sortedNames) do
         if not self.SessionPlayerNames[i] then
-            self.SessionPlayerNames[i] = UI.CreateFontString(self.SessionPlayersFrame, 12, "OUTLINE")
+            self.SessionPlayerNames[i] =
+                UI.CreateFontString(self.SessionPlayersFrame, 12, "OUTLINE")
             self.SessionPlayerNames[i]:SetPoint("TOPLEFT", 10, yOffset)
             self.SessionPlayerNames[i]:SetPoint("TOPRIGHT", -10, yOffset)
             self.SessionPlayerNames[i]:SetJustifyH("LEFT")
@@ -843,7 +1003,9 @@ function Bingo:UpdateSessionPlayersDisplay()
 
     if self.SessionPlayersFrame.title then
         local count = #sortedNames
-        self.SessionPlayersFrame.title:SetText("Session Players (" .. count .. ")")
+        self.SessionPlayersFrame.title:SetText(
+            "Session Players (" .. count .. ")"
+        )
     end
 end
 
@@ -917,7 +1079,10 @@ function Bingo:UpdateShuffleButtonState()
                 self.LockIndicator:Hide()
             else
                 self.LockIndicator:Show()
-                self.LockIndicator:SetText("In session started by " .. (self.SessionLockedBy or "leader"))
+                self.LockIndicator:SetText(
+                    "In session started by "
+                        .. (self.SessionLockedBy or "leader")
+                )
             end
         end
     else
@@ -926,8 +1091,6 @@ function Bingo:UpdateShuffleButtonState()
         self.ShuffleButton:SetBackdropBorderColor(0.6, 0.6, 0.6, 1)
         self.ShuffleButton.text:SetTextColor(1, 0.82, 0, 1)
 
-        if self.LockIndicator then
-            self.LockIndicator:Hide()
-        end
+        if self.LockIndicator then self.LockIndicator:Hide() end
     end
 end

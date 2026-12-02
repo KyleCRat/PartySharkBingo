@@ -1,40 +1,29 @@
 local addonName, ns = ...
 
-local FONT_PATH = "Interface\\AddOns\\PartySharkBingo\\media\\fonts\\PTSansNarrow-Bold.ttf"
+local FONT_PATH =
+    "Interface\\AddOns\\PartySharkBingo\\media\\fonts\\PTSansNarrow-Bold.ttf"
 local ADDON_MSG_PREFIX = "PSBINGO"
 
 ns.FONT_PATH = FONT_PATH
 ns.ADDON_MSG_PREFIX = ADDON_MSG_PREFIX
 
-local Bingo
-
 local function GetCurrentRealmName()
     local realm = GetNormalizedRealmName and GetNormalizedRealmName()
-    if realm and realm ~= "" then
-        return realm
-    end
+    if realm and realm ~= "" then return realm end
 
     realm = GetRealmName and GetRealmName()
-    if realm and realm ~= "" then
-        return realm:gsub("%s+", "")
-    end
+    if realm and realm ~= "" then return realm:gsub("%s+", "") end
 
     return nil
 end
 
 local function NormalizeFullName(name)
-    if not name or name == "" then
-        return nil
-    end
+    if not name or name == "" then return nil end
 
-    if name:find("-", 1, true) then
-        return name
-    end
+    if name:find("-", 1, true) then return name end
 
     local realm = GetCurrentRealmName()
-    if realm and realm ~= "" then
-        return name .. "-" .. realm
-    end
+    if realm and realm ~= "" then return name .. "-" .. realm end
 
     return name
 end
@@ -43,23 +32,17 @@ end
 local function GetFullUnitName(unit)
     local name, realm = UnitName(unit)
     if not name then return nil end
-    if realm and realm ~= "" then
-        return name .. "-" .. realm
-    end
+    if realm and realm ~= "" then return name .. "-" .. realm end
     return NormalizeFullName(name)
 end
 
 -- Check if any player name from a list is in the current group
 local function IsAnyPlayerInGroup(players)
-    if not IsInGroup() then
-        return true
-    end
+    if not IsInGroup() then return true end
 
     local playerName = UnitName("player")
     for _, name in ipairs(players) do
-        if name == playerName then
-            return true
-        end
+        if name == playerName then return true end
     end
 
     if IsInRaid() then
@@ -67,9 +50,7 @@ local function IsAnyPlayerInGroup(players)
             local memberName = UnitName("raid" .. i)
             if memberName then
                 for _, name in ipairs(players) do
-                    if name == memberName then
-                        return true
-                    end
+                    if name == memberName then return true end
                 end
             end
         end
@@ -78,9 +59,7 @@ local function IsAnyPlayerInGroup(players)
             local memberName = UnitName("party" .. i)
             if memberName then
                 for _, name in ipairs(players) do
-                    if name == memberName then
-                        return true
-                    end
+                    if name == memberName then return true end
                 end
             end
         end
@@ -94,38 +73,15 @@ local function CanManageSession()
         return UnitIsGroupLeader("player") or UnitIsGroupAssistant("player")
     end
 
-    if IsInGroup() then
-        return UnitIsGroupLeader("player")
-    end
+    if IsInGroup() then return UnitIsGroupLeader("player") end
 
     return false
 end
 
-local function IsSessionOwner()
-    local settings = Bingo and Bingo:GetSettings()
-    local isLocked = Bingo and Bingo.IsSessionLocked
-    local lockedBy = Bingo and Bingo.SessionLockedBy
-
-    if settings then
-        isLocked = isLocked or settings.IsSessionLocked
-        lockedBy = lockedBy or settings.SessionLockedBy
-    end
-
-    if not isLocked or not lockedBy then
-        return false
-    end
-
-    return NormalizeFullName(lockedBy) == GetFullUnitName("player")
-end
-
 local function GetGroupAddonChannel()
-    if IsInRaid() then
-        return "RAID"
-    end
+    if IsInRaid() then return "RAID" end
 
-    if IsInGroup() then
-        return "PARTY"
-    end
+    if IsInGroup() then return "PARTY" end
 
     return nil
 end
@@ -133,7 +89,6 @@ end
 ns.GetFullUnitName = GetFullUnitName
 ns.NormalizeFullName = NormalizeFullName
 ns.CanManageSession = CanManageSession
-ns.IsSessionOwner = IsSessionOwner
 
 local DEFAULT_SETTINGS = {
     PrintVersionOnLoad = false,
@@ -142,7 +97,7 @@ local DEFAULT_SETTINGS = {
     IsSessionLocked = false,
 }
 
-Bingo = {
+local Bingo = {
     ADDON_NAME = addonName,
     BingoButtons = {},
     IsSessionLocked = false,
@@ -157,46 +112,37 @@ Bingo = {
         tileSize = 16,
         edgeSize = 16,
         insets = { left = 4, right = 4, top = 4, bottom = 4 },
-    }
+    },
 }
 
 ns.Bingo = Bingo
 
 local function CopyDefaultValue(value)
-    if type(value) ~= "table" then
-        return value
-    end
+    if type(value) == "table" then return CopyTable(value) end
 
-    local copy = {}
-    for key, nestedValue in pairs(value) do
-        copy[key] = CopyDefaultValue(nestedValue)
-    end
-
-    return copy
+    return value
 end
 
 local function BackfillDefaults(target, defaults)
     for key, defaultValue in pairs(defaults) do
         if target[key] == nil then
             target[key] = CopyDefaultValue(defaultValue)
-        elseif type(target[key]) == "table" and type(defaultValue) == "table" then
+        elseif
+            type(target[key]) == "table" and type(defaultValue) == "table"
+        then
             BackfillDefaults(target[key], defaultValue)
         end
     end
 end
 
 local function GetEntryValue(entry)
-    if type(entry) == "table" then
-        return entry.value
-    end
+    if type(entry) == "table" then return entry.value end
 
     return entry
 end
 
 local function HasCardEntryValue(card, value)
-    if value == nil then
-        return false
-    end
+    if value == nil then return false end
 
     for index, entry in pairs(card) do
         if type(index) == "number" and GetEntryValue(entry) == value then
@@ -221,7 +167,11 @@ end
 
 local function BackfillBingoCard(card, defaultCard)
     for key, defaultValue in pairs(defaultCard) do
-        if type(key) ~= "number" and key ~= "persisted" and card[key] == nil then
+        if
+            type(key) ~= "number"
+            and key ~= "persisted"
+            and card[key] == nil
+        then
             card[key] = CopyDefaultValue(defaultValue)
         end
     end
@@ -246,16 +196,14 @@ function Bingo:Init()
 end
 
 function Bingo.LoadDefaultSettings()
-    BingoSettings = CopyDefaultValue(DEFAULT_SETTINGS)
+    BingoSettings = CopyTable(DEFAULT_SETTINGS)
     Bingo.Settings = BingoSettings
 
     return BingoSettings
 end
 
 function Bingo:EnsureSettings()
-    if not BingoSettings then
-        return Bingo.LoadDefaultSettings()
-    end
+    if not BingoSettings then return Bingo.LoadDefaultSettings() end
 
     BackfillDefaults(BingoSettings, DEFAULT_SETTINGS)
     self.Settings = BingoSettings
@@ -264,28 +212,31 @@ function Bingo:EnsureSettings()
 end
 
 function Bingo:GetSettings()
-    if BingoSettings then
-        return BingoSettings
-    end
+    if BingoSettings then return BingoSettings end
 
     return DEFAULT_SETTINGS
 end
 
+local function IsSessionOwner()
+    local settings = Bingo:GetSettings()
+    local isLocked = Bingo.IsSessionLocked or settings.IsSessionLocked
+    local lockedBy = Bingo.SessionLockedBy or settings.SessionLockedBy
+    if not isLocked or not lockedBy then return false end
+
+    return NormalizeFullName(lockedBy) == GetFullUnitName("player")
+end
+
+ns.IsSessionOwner = IsSessionOwner
+
 function Bingo:EnsureBingoCards()
-    if not BingoCards then
-        return self.LoadDefaultBingoCards()
-    end
+    if not BingoCards then return self.LoadDefaultBingoCards() end
 
     self.Cards = BingoCards
-
-    if not self.GetDefaultBingoCards then
-        return BingoCards
-    end
 
     local defaultCards = self.GetDefaultBingoCards()
     for cardName, defaultCard in pairs(defaultCards) do
         if not BingoCards[cardName] then
-            BingoCards[cardName] = CopyDefaultValue(defaultCard)
+            BingoCards[cardName] = CopyTable(defaultCard)
         else
             BackfillBingoCard(BingoCards[cardName], defaultCard)
         end
@@ -298,7 +249,7 @@ function Bingo:GetCards()
     return BingoCards or self.Cards or {}
 end
 
-local function OnChatMessageAddon(_, prefix, message, channel, sender)
+local function OnChatMessageAddon(_, prefix, message, _channel, sender)
     if prefix == ADDON_MSG_PREFIX then
         Bingo:HandleAddonMessage(message, sender)
     end
@@ -307,9 +258,7 @@ end
 local function OnEncounterStart()
     Bingo.InEncounter = true
     Bingo.WasShownBeforeCombat = Bingo.BingoFrame:IsShown()
-    if Bingo.WasShownBeforeCombat then
-        Bingo.BingoFrame:Hide()
-    end
+    if Bingo.WasShownBeforeCombat then Bingo.BingoFrame:Hide() end
 end
 
 local function OnEncounterEnd()
@@ -329,9 +278,7 @@ local function OnGroupRosterUpdate()
 end
 
 local function OnAddonLoaded(frame, loadedAddon)
-    if loadedAddon ~= Bingo.ADDON_NAME then
-        return
-    end
+    if loadedAddon ~= Bingo.ADDON_NAME then return end
 
     frame:UnregisterEvent("ADDON_LOADED")
 
@@ -340,10 +287,20 @@ local function OnAddonLoaded(frame, loadedAddon)
     Bingo:SetScale(settings.Scale)
 
     if settings.PrintVersionOnLoad then
-        print("|cffFFC125" .. Bingo.ADDON_NAME .. "|cffffffff " .. Bingo.VERSION .. "|cff00ff00 Loaded")
+        print(
+            "|cffFFC125"
+                .. Bingo.ADDON_NAME
+                .. "|cffffffff "
+                .. Bingo.VERSION
+                .. "|cff00ff00 Loaded"
+        )
     end
 
-    print("|cffFFC125" .. Bingo.ADDON_NAME .. "|cffffffff Loaded. Type /psbingo or /psb to open.")
+    print(
+        "|cffFFC125"
+            .. Bingo.ADDON_NAME
+            .. "|cffffffff Loaded. Type /psbingo or /psb to open."
+    )
 
     Bingo:LoadBingoCard(settings.DefaultCard or "Default")
 
@@ -351,12 +308,13 @@ local function OnAddonLoaded(frame, loadedAddon)
         if settings.SessionPlayers then
             Bingo.SessionPlayers = settings.SessionPlayers
         end
-        Bingo:SetSessionLocked(settings.IsSessionLocked, settings.SessionLockedBy)
+        Bingo:SetSessionLocked(
+            settings.IsSessionLocked,
+            settings.SessionLockedBy
+        )
         Bingo:UpdateSessionPlayersDisplay()
 
-        if IsSessionOwner() and IsInGroup() then
-            Bingo:SendPingMessage()
-        end
+        if IsSessionOwner() and IsInGroup() then Bingo:SendPingMessage() end
     elseif CanManageSession() and IsInGroup() and Bingo.StartButton then
         Bingo.StartButton:Show()
     end
@@ -378,9 +336,7 @@ local EVENT_HANDLERS = {
 
 function Bingo.EventHandler(frame, event, ...)
     local handler = EVENT_HANDLERS[event]
-    if handler then
-        handler(frame, ...)
-    end
+    if handler then handler(frame, ...) end
 end
 
 function Bingo:ResetBoard()
@@ -396,38 +352,35 @@ function Bingo:ResetBoard()
     self:CheckForBingo(true)
 end
 
-function Bingo:SaveBingoCard(cardName, name, index)
+function Bingo:SaveBingoCard(cardName, _name, index)
     local cards = self:GetCards()
     if not cards[cardName] then return end
 
-    if not cards[cardName]['persisted'] then
+    if not cards[cardName]["persisted"] then
         local persistedBoard = {}
 
         for i, button in pairs(self.BingoButtons) do
             persistedBoard[i] = {}
-            persistedBoard[i]['name'] = button.name
-            persistedBoard[i]['enabled'] = not button.isChecked
+            persistedBoard[i]["name"] = button.name
+            persistedBoard[i]["enabled"] = not button.isChecked
         end
 
-        cards[cardName]['persisted'] = persistedBoard
+        cards[cardName]["persisted"] = persistedBoard
     else
-        cards[cardName]['persisted'][index]['enabled'] = not self.BingoButtons[index].isChecked
+        cards[cardName]["persisted"][index]["enabled"] =
+            not self.BingoButtons[index].isChecked
     end
 end
 
 function Bingo:RemoveSavedBingoCard(cardName)
     local cards = self:GetCards()
-    if cards[cardName] then
-        cards[cardName]['persisted'] = nil
-    end
+    if cards[cardName] then cards[cardName]["persisted"] = nil end
 end
 
 function Bingo:HasAnySquaresChecked()
     for i, button in pairs(self.BingoButtons) do
         -- Skip the free space (center button)
-        if i ~= 13 and button.isChecked then
-            return true
-        end
+        if i ~= 13 and button.isChecked then return true end
     end
 
     return false
@@ -438,20 +391,20 @@ function Bingo:LoadBingoCard(cardName)
     local cards = self:GetCards()
 
     if cards[cardName] then
-        if cards[cardName]['persisted'] then
+        if cards[cardName]["persisted"] then
             for i = 1, 25 do
                 if not (i == 13) then
-                    if not cards[cardName]['persisted'][i] then
-                        print('Saved Bingo Card was corrupt, resetting.')
+                    if not cards[cardName]["persisted"][i] then
+                        print("Saved Bingo Card was corrupt, resetting.")
                         self:RemoveSavedBingoCard(cardName)
                         return self:LoadBingoCard(cardName)
                     else
-                        local persisted = cards[cardName]['persisted'][i]
+                        local persisted = cards[cardName]["persisted"][i]
                         self:LoadButton(
                             cardName,
                             i,
-                            persisted['name'],
-                            persisted['enabled']
+                            persisted["name"],
+                            persisted["enabled"]
                         )
                     end
                 end
@@ -463,7 +416,9 @@ function Bingo:LoadBingoCard(cardName)
             -- Skip player-specific tiles if none of their players are in the group
             for index, entry in pairs(cards[cardName]) do
                 if type(index) == "number" then
-                    if not entry.players or IsAnyPlayerInGroup(entry.players) then
+                    if
+                        not entry.players or IsAnyPlayerInGroup(entry.players)
+                    then
                         tinsert(bingoSpaces, index)
                     end
                 end
@@ -471,7 +426,9 @@ function Bingo:LoadBingoCard(cardName)
 
             -- Ensure we have enough Bingo Cards to play
             if #bingoSpaces < 24 then
-                print("|cffff6060Not enough bingo cards to generate a board (need 24).|r")
+                print(
+                    "|cffff6060Not enough bingo cards to generate a board (need 24).|r"
+                )
                 return
             end
 
@@ -504,9 +461,7 @@ end
 
 function Bingo:CheckLine(indices)
     for _, index in ipairs(indices) do
-        if not self.BingoButtons[index].isChecked then
-            return false
-        end
+        if not self.BingoButtons[index].isChecked then return false end
     end
     return true
 end
@@ -514,22 +469,22 @@ end
 function Bingo:CheckForBingo(silent)
     local lines = {
         -- Horizontal lines
-        {name = "Row 1", indices = {1, 2, 3, 4, 5}},
-        {name = "Row 2", indices = {6, 7, 8, 9, 10}},
-        {name = "Row 3", indices = {11, 12, 13, 14, 15}},
-        {name = "Row 4", indices = {16, 17, 18, 19, 20}},
-        {name = "Row 5", indices = {21, 22, 23, 24, 25}},
+        { name = "Row 1", indices = { 1, 2, 3, 4, 5 } },
+        { name = "Row 2", indices = { 6, 7, 8, 9, 10 } },
+        { name = "Row 3", indices = { 11, 12, 13, 14, 15 } },
+        { name = "Row 4", indices = { 16, 17, 18, 19, 20 } },
+        { name = "Row 5", indices = { 21, 22, 23, 24, 25 } },
         -- Vertical lines
-        {name = "Column 1", indices = {1, 6, 11, 16, 21}},
-        {name = "Column 2", indices = {2, 7, 12, 17, 22}},
-        {name = "Column 3", indices = {3, 8, 13, 18, 23}},
-        {name = "Column 4", indices = {4, 9, 14, 19, 24}},
-        {name = "Column 5", indices = {5, 10, 15, 20, 25}},
+        { name = "Column 1", indices = { 1, 6, 11, 16, 21 } },
+        { name = "Column 2", indices = { 2, 7, 12, 17, 22 } },
+        { name = "Column 3", indices = { 3, 8, 13, 18, 23 } },
+        { name = "Column 4", indices = { 4, 9, 14, 19, 24 } },
+        { name = "Column 5", indices = { 5, 10, 15, 20, 25 } },
         -- Diagonal lines
-        {name = "Diagonal \\ ", indices = {1, 7, 13, 19, 25}},
-        {name = "Diagonal / ", indices = {5, 9, 13, 17, 21}},
+        { name = "Diagonal \\ ", indices = { 1, 7, 13, 19, 25 } },
+        { name = "Diagonal / ", indices = { 5, 9, 13, 17, 21 } },
         -- Four corners
-        {name = "Four Corners", indices = {1, 5, 21, 25}},
+        { name = "Four Corners", indices = { 1, 5, 21, 25 } },
     }
 
     local hadBingo = self.CurrentBingoCardBingo
@@ -570,16 +525,21 @@ function Bingo:AnnounceBingo(winningIndices, lineName)
     end
 
     local playerName = UnitName("player")
-    local message = playerName .. " got a bingo (" .. lineName .. ") with: " .. table.concat(cardTexts, ", ") .. "!"
+    local message = playerName
+        .. " got a bingo ("
+        .. lineName
+        .. ") with: "
+        .. table.concat(cardTexts, ", ")
+        .. "!"
 
     -- Only announce to group if in a session
     if self.IsSessionLocked then
         if IsInGroup(LE_PARTY_CATEGORY_INSTANCE) then
-            SendChatMessage(message, "INSTANCE_CHAT")
+            C_ChatInfo.SendChatMessage(message, "INSTANCE_CHAT")
         elseif IsInRaid() then
-            SendChatMessage(message, "RAID")
+            C_ChatInfo.SendChatMessage(message, "RAID")
         elseif IsInGroup() then
-            SendChatMessage(message, "PARTY")
+            C_ChatInfo.SendChatMessage(message, "PARTY")
         end
     end
 end
@@ -620,9 +580,7 @@ function Bingo:GetClassColoredName(fullName)
         local _, class = UnitClass(unit)
         if class then
             local color = C_ClassColor.GetClassColor(class)
-            if color then
-                return color:WrapTextInColorCode(fullName)
-            end
+            if color then return color:WrapTextInColorCode(fullName) end
         end
     end
 
@@ -635,7 +593,8 @@ function Bingo:HandleAddonMessage(message, sender)
 
     local isSessionOwner = IsSessionOwner()
     local isFromSelf = senderFullName == GetFullUnitName("player")
-    local isFromCurrentOwner = self.IsSessionLocked and senderFullName == self.SessionLockedBy
+    local isFromCurrentOwner = self.IsSessionLocked
+        and senderFullName == self.SessionLockedBy
 
     if message == "PING" and not isSessionOwner then
         -- Leader is requesting session status from all players
@@ -648,16 +607,14 @@ function Bingo:HandleAddonMessage(message, sender)
         -- Current participants already store this sender as their session owner.
         if isFromSelf or isFromCurrentOwner then return end
 
-        self:LoadDefaultBingoCards()
+        self.LoadDefaultBingoCards()
         self:ResetBoard()
         self:LoadBingoCard(self.CurrentBingoCard)
         self:SetSessionLocked(true, senderFullName)
     elseif message == "LOCK" then
         self:SetSessionLocked(true, senderFullName)
         -- Send JOIN response to the session owner.
-        if not isFromSelf then
-            self:SendJoinMessage()
-        end
+        if not isFromSelf then self:SendJoinMessage() end
     elseif message == "UNLOCK" and isFromCurrentOwner then
         self:SetSessionLocked(false, nil)
     elseif message == "JOIN" and isSessionOwner then
@@ -669,32 +626,64 @@ function Bingo:HandleAddonMessage(message, sender)
         -- Only announce if they weren't already in the session (avoids duplicate messages on reload)
         if self.SessionPlayers[senderFullName] ~= true then
             local coloredName = self:GetClassColoredName(senderFullName)
-            print("|cffFFC125" .. self.ADDON_NAME .. "|cffffffff " .. coloredName .. " joined the session.")
+            print(
+                "|cffFFC125"
+                    .. self.ADDON_NAME
+                    .. "|cffffffff "
+                    .. coloredName
+                    .. " joined the session."
+            )
         end
         self:AddSessionPlayer(senderFullName)
     elseif message == "LEAVE" and isSessionOwner then
         local coloredName = self:GetClassColoredName(senderFullName)
-        print("|cffFFC125" .. self.ADDON_NAME .. "|cffffffff " .. coloredName .. " left the session.")
+        print(
+            "|cffFFC125"
+                .. self.ADDON_NAME
+                .. "|cffffffff "
+                .. coloredName
+                .. " left the session."
+        )
         self:RemoveSessionPlayer(senderFullName)
     elseif message == "NOSESSION" and isSessionOwner then
         local coloredName = self:GetClassColoredName(senderFullName)
         -- Remove from session if they were in it (they left while out of group)
         if self.SessionPlayers[senderFullName] then
-            print("|cffFFC125" .. self.ADDON_NAME .. "|cffff3333 |TInterface\\DialogFrame\\UI-Dialog-Icon-AlertNew:0|t " .. coloredName .. " is no longer in the session!")
+            print(
+                "|cffFFC125"
+                    .. self.ADDON_NAME
+                    .. "|cffff3333 |TInterface\\DialogFrame\\UI-Dialog-Icon-AlertNew:0|t "
+                    .. coloredName
+                    .. " is no longer in the session!"
+            )
             self:RemoveSessionPlayer(senderFullName)
         elseif self.IsSessionLocked then
             -- Only announce "not in session" if they weren't previously in it
-            print("|cffFFC125" .. self.ADDON_NAME .. "|cffffffff " .. coloredName .. " has joined the party and is not in the session!")
+            print(
+                "|cffFFC125"
+                    .. self.ADDON_NAME
+                    .. "|cffffffff "
+                    .. coloredName
+                    .. " has joined the party and is not in the session!"
+            )
         end
     elseif message == "SHUFFLE" and isFromCurrentOwner then
         -- Leader has requested all boards be shuffled
-        self:LoadDefaultBingoCards()
+        self.LoadDefaultBingoCards()
         self:ResetBoard()
         self:LoadBingoCard(self.CurrentBingoCard)
         if IsSessionOwner() then
-            print("|cffFFC125" .. self.ADDON_NAME .. "|cffffffff Shuffled all boards in the session.")
+            print(
+                "|cffFFC125"
+                    .. self.ADDON_NAME
+                    .. "|cffffffff Shuffled all boards in the session."
+            )
         else
-            print("|cffFFC125" .. self.ADDON_NAME .. "|cffffffff Your board has been shuffled by the session leader.")
+            print(
+                "|cffFFC125"
+                    .. self.ADDON_NAME
+                    .. "|cffffffff Your board has been shuffled by the session leader."
+            )
         end
     end
 end
@@ -770,7 +759,9 @@ function Bingo:OnGroupRosterUpdate()
         else
             -- We are not in a session; notify any active owner in the group.
             self:SendNoSessionMessage()
-            if canManageSession and self.StartButton then self.StartButton:Show() end
+            if canManageSession and self.StartButton then
+                self.StartButton:Show()
+            end
         end
     end
 
@@ -794,9 +785,7 @@ function Bingo:SetSessionLocked(locked, lockedBy)
     self.SessionLockedBy = lockedBy
 
     -- Clear session players when ending a session
-    if not locked then
-        self:ClearSessionPlayers()
-    end
+    if not locked then self:ClearSessionPlayers() end
 
     -- Persist lock state to saved variables
     local settings = self:EnsureSettings()
@@ -808,12 +797,20 @@ function Bingo:SetSessionLocked(locked, lockedBy)
     if locked then
         if wasAlreadyLocked and previousLockedBy == lockedBy then
             if IsSessionOwner() then
-                print("|cffFFC125" .. self.ADDON_NAME .. "|cffffffff Adding players to session.")
+                print(
+                    "|cffFFC125"
+                        .. self.ADDON_NAME
+                        .. "|cffffffff Adding players to session."
+                )
             end
-        elseif wasAlreadyLocked then
-            print("|cffFFC125" .. self.ADDON_NAME .. "|cffffffff Session Started by " .. (lockedBy or "leader") .. ", Boards are locked!")
         else
-            print("|cffFFC125" .. self.ADDON_NAME .. "|cffffffff Session Started by " .. (lockedBy or "leader") .. ", Boards are locked!")
+            print(
+                "|cffFFC125"
+                    .. self.ADDON_NAME
+                    .. "|cffffffff Session Started by "
+                    .. (lockedBy or "leader")
+                    .. ", Boards are locked!"
+            )
         end
     elseif wasAlreadyLocked then
         print("|cffFFC125" .. self.ADDON_NAME .. "|cffffffff Session ended.")

@@ -1,19 +1,6 @@
 local _, ns = ...
 local Bingo = ns.Bingo
 
-local function CopyDefaultValue(value)
-    if type(value) ~= "table" then
-        return value
-    end
-
-    local copy = {}
-    for key, nestedValue in pairs(value) do
-        copy[key] = CopyDefaultValue(nestedValue)
-    end
-
-    return copy
-end
-
 --[[
     Bingo Card Format
     =================
@@ -33,6 +20,8 @@ end
     FontSize, and FreeSpaceSize fields are ignored.
 ]]
 local DEFAULT_BINGO_CARDS = {
+    -- Saved cards keep their title and numbered tile entries in the same table.
+    -- selene: allow(mixed_table)
     Default = {
         Title = "Party Shark 25k Raid Week Bingo",
         TitleSize = 24,
@@ -74,19 +63,31 @@ local DEFAULT_BINGO_CARDS = {
         { value = "Substances Mentioned" },
         { value = "Don't Die to X; Dies to X" },
         { value = "I got it! I don't got it." },
-        { value = "Rez Dissar", players = { "Dìssar", "Disser", "Dysser" }},
-        { value = "Tenc Stalks", players = { "Tencarus", "Tencdh", "Tencmotw", "Tenxarus" }},
-        { value = "Where's Pin?", players = { "Pinsassin" }},
-        { value = "Shut Up Grun", players = { "Grunmore" }},
-        { value = "Xäku Unhinged", players = {"Xäku"}},
-        { value = "Rezy Gets Bullied", players = { "Rezy" }},
-        { value = "Plane Delays Nash", players = { "Nashou" }},
-        { value = "Braainss' Vacation", players = { "Braainss" }},
-        { value = "Keize Wasn't Healed", players = { "Keize" }},
-        { value = "Braainss' Jeeves, Eww", players = { "Braainss" }},
-        { value = "Tenc 'Inspiring' Speech", players = { "Tencarus", "Tencdh", "Tencmotw", "Tenxarus" }},
-        { value = "Yuhbarrel Speaks at 2.5x", players = { "Yvairel", "Yvauras" }},
-        { value = "Vibekiller Enters the Chat", players = { "Tencarus", "Tencdh", "Tencmotw", "Tenxarus" }},
+        { value = "Rez Dissar", players = { "Dìssar", "Disser", "Dysser" } },
+        {
+            value = "Tenc Stalks",
+            players = { "Tencarus", "Tencdh", "Tencmotw", "Tenxarus" },
+        },
+        { value = "Where's Pin?", players = { "Pinsassin" } },
+        { value = "Shut Up Grun", players = { "Grunmore" } },
+        { value = "Xäku Unhinged", players = { "Xäku" } },
+        { value = "Rezy Gets Bullied", players = { "Rezy" } },
+        { value = "Plane Delays Nash", players = { "Nashou" } },
+        { value = "Braainss' Vacation", players = { "Braainss" } },
+        { value = "Keize Wasn't Healed", players = { "Keize" } },
+        { value = "Braainss' Jeeves, Eww", players = { "Braainss" } },
+        {
+            value = "Tenc 'Inspiring' Speech",
+            players = { "Tencarus", "Tencdh", "Tencmotw", "Tenxarus" },
+        },
+        {
+            value = "Yuhbarrel Speaks at 2.5x",
+            players = { "Yvairel", "Yvauras" },
+        },
+        {
+            value = "Vibekiller Enters the Chat",
+            players = { "Tencarus", "Tencdh", "Tencmotw", "Tenxarus" },
+        },
     },
     -- Lura = {
     --     Title = "Party Shark Lura Bingo",
@@ -127,7 +128,7 @@ function Bingo.GetDefaultBingoCards()
 end
 
 function Bingo.LoadDefaultBingoCards()
-    BingoCards = CopyDefaultValue(DEFAULT_BINGO_CARDS)
+    BingoCards = CopyTable(DEFAULT_BINGO_CARDS)
     Bingo.Cards = BingoCards
 
     return BingoCards

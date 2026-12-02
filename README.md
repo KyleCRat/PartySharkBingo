@@ -2,6 +2,8 @@
 
 Bingo specifically for the guild `<Party Shark> Stormrage`, this addon will not be updated or maintained for anything other than this team.
 
+The addon supports WoW Retail 12.1.0, 12.1.5, and 12.1.7.
+
 There is no technical reason why you couldn't use this, but the leader controls are intended for the current party leader, raid leader, or raid assistants.
 
 ## Features

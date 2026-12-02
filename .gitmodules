@@ -1,0 +1,4 @@
+[submodule "libs/LibPopupSlider-1.0"]
+    path = libs/LibPopupSlider-1.0
+    url = git@github.com:KyleCRat/LibPopupSlider.git
+    branch = main
